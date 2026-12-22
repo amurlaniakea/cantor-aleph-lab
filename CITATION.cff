@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+cff-version: 1.2.0
+message: "Si usa este software, cítelo así."
+title: "Cantor Aleph Lab"
+authors:
+  - family-names: "Sordo Martínez"
+    given-names: "Pedro"
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/amurlaniakea/cantor-aleph-lab"
+url: "https://amurlaniakea.github.io/cantor-aleph-lab/"

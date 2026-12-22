@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com> -->
+<html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cantor Aleph Lab</title>
+<style>
+:root{--bg:#141233;--fg:#eeeafc;--p:#1f1c4a;--l:#4a4590;--a:#ffc857;--b:#5ee0c8}
+[data-theme=light]{--bg:#f5f6fc;--fg:#1b1845;--p:#fff;--l:#c5c3e6;--a:#a85d00;--b:#00705f}
+body{margin:0 auto;max-width:880px;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+h1{font:700 clamp(2rem,8vw,3.6rem)/1.05 Georgia,serif;margin:.4em 0 .1em}h2{font:600 1.4rem Georgia,serif}
+button,select{background:var(--p);color:var(--fg);border:1px solid var(--l);border-radius:6px;padding:7px 11px;font:inherit;cursor:pointer}
+button[aria-selected=true]{background:var(--a);color:var(--bg)}
+nav,.row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
+.box{overflow-x:auto;background:var(--p);border-radius:10px;padding:10px;margin:10px 0}
+#hotel{position:relative;height:92px;min-width:640px}
+.room,.guest{position:absolute;width:5.6%;text-align:center}
+.room{top:0;height:44px;border-bottom:3px solid var(--l)}
+.guest{top:54px;background:var(--b);color:var(--bg);border-radius:14px;transition:left 1s,opacity 1s}
+.new{background:var(--a)}
+table{border-collapse:collapse;text-align:center}td,th{padding:2px 6px}
+td button{width:34px;padding:3px}.d{background:var(--a);color:var(--bg)}
+canvas,input[type=range]{width:100%}
+.step{border-left:3px solid var(--a);padding-left:10px}
+footer{border-top:1px solid var(--l);margin-top:24px;padding-top:10px;font-size:.9rem}a{color:var(--b)}
+@media(prefers-reduced-motion:reduce){.guest{transition:none}}
+h1{color:var(--a)}main,#les{animation:none}#les section{background:var(--p);border-left:5px solid var(--b);border-radius:8px;padding:2px 16px;margin:14px 0}
+#les section:nth-of-type(2){border-color:var(--a)}svg{width:100%;height:auto}svg text{fill:var(--fg);font:14px system-ui;text-anchor:middle}
+.draw{stroke-dasharray:3000;stroke-dashoffset:3000;animation:d 9s linear forwards}@keyframes d{to{stroke-dashoffset:0}}td button{transition:transform .2s}.hit{transform:scale(1.35);outline:3px solid var(--b)}
+@media(prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}}
+</style></head><body>
+<div class="row"><select id="lang" aria-label="Idioma / Langue / Language"><option value="0">Español</option><option value="1">Français</option><option value="2">English</option></select><button id="theme">☀ / ☾</button></div>
+<h1>ℵ₀ &lt; 𝔠 &lt; … Ω</h1><p data-t="sub"></p><p><em>«Tecnósfera al servicio de la Biósfera.» «La Paz Es El Camino.»</em></p>
+<nav id="tabs"></nav><main id="main"></main><div id="les"></div>
+<footer><p data-t="honest"></p><p><span data-t="src"></span>: <a href="https://doi.org/10.1515/crll.1874.77.258">Cantor 1874</a>, <a href="https://doi.org/10.1007/BF01446819">Cantor 1883</a>, <a href="https://doi.org/10.1073/pnas.24.12.556">Gödel 1938</a>, <a href="https://doi.org/10.1073/pnas.50.6.1143">Cohen 1963</a></p>
+<p>Pedro Sordo Martínez, AGPL-3.0-or-later. <a href="https://github.com/amurlaniakea/cantor-aleph-lab">GitHub</a>. <a href="https://dev.to/magopredator" target="_blank" rel="noopener me"><b style="color:#2fbf5f">MagoPredator</b> <b style="color:#e5484d">SPAIN</b></a></p></footer>
+<script>
+const T={
+sub:["Laboratorio visual de los infinitos de Cantor","Laboratoire visuel des infinis de Cantor","A visual lab of Cantor's infinities"],
+t0:["Hotel de Hilbert","Hôtel de Hilbert","Hilbert's Hotel"],t1:["Diagonal","Diagonale","Diagonal"],t2:["Conjunto de Cantor","Ensemble de Cantor","Cantor set"],t3:["Frontera Ω","Frontière Ω","The Ω frontier"],
+g1:["1 huésped nuevo","1 nouveau client","1 new guest"],gb:["Autobús infinito","Bus infini","Infinite bus"],gm:["Infinitos autobuses","Une infinité de bus","Infinitely many buses"],reset:["Reiniciar","Réinitialiser","Reset"],
+h0:["Elige quién llega. Se muestran 16 de infinitas habitaciones.","Choisissez qui arrive. On montre 16 chambres sur une infinité.","Choose who arrives. 16 of infinitely many rooms are shown."],
+h1:["n → n+1: la habitación 1 queda libre.","n → n+1 : la chambre 1 se libère.","n → n+1: room 1 becomes free."],
+h2:["n → 2n: quedan libres todas las impares.","n → 2n : toutes les impaires se libèrent.","n → 2n: every odd room is freed."],
+h3:["El huésped n va a 2ⁿ; el pasajero n del autobús k, a p^n (p = 3, 5, 7…). Nadie colisiona, aunque sobran habitaciones.","Le client n va en 2ⁿ ; le passager n du bus k en p^n (p = 3, 5, 7…). Aucune collision, mais des chambres restent vides.","Guest n goes to 2ⁿ; passenger n of bus k to p^n (p = 3, 5, 7…). No collisions, though rooms are left empty."],
+zq:["ℕ, ℤ y ℚ tienen el mismo cardinal: ℵ₀. El zigzag recorre las fracciones positivas y salta las repetidas; alternando signos y añadiendo el 0 se obtiene todo ℚ.","ℕ, ℤ et ℚ ont le même cardinal : ℵ₀. Le zigzag parcourt les fractions positives et saute les doublons ; en alternant les signes et en ajoutant 0, on obtient tout ℚ.","ℕ, ℤ and ℚ have the same cardinality: ℵ₀. The zigzag walks the positive fractions, skipping repeats; alternating signs and adding 0 gives all of ℚ."],
+dg:["Pulsa un bit para cambiarlo. La fila nueva invierte la diagonal.","Cliquez sur un bit pour le changer. La nouvelle ligne inverse la diagonale.","Click a bit to change it. The new row flips the diagonal."],
+rnd:["Lista aleatoria","Liste aléatoire","Random list"],build:["Construir diagonal inversa","Construire la diagonale inversée","Build flipped diagonal"],
+dok:["Difiere de cada fila n en la posición n. Con filas infinitas, ninguna lista numerable contiene todas las secuencias: 𝔠 = 2^ℵ₀ > ℵ₀.","Elle diffère de chaque ligne n en position n. Avec des lignes infinies, aucune liste dénombrable ne contient toutes les suites : 𝔠 = 2^ℵ₀ > ℵ₀.","It differs from every row n at position n. With infinite rows, no countable list holds all sequences: 𝔠 = 2^ℵ₀ > ℵ₀."],
+it:["Iteraciones","Itérations","Iterations"],zm:["Zoom hacia el 0","Zoom vers 0","Zoom toward 0"],
+cm:["El conjunto límite tiene medida 0 y, aun así, 𝔠 puntos.","L'ensemble limite est de mesure nulle et contient pourtant 𝔠 points.","The limit set has measure 0 yet still has 𝔠 points."],
+iv:["Intervalos","Intervalles","Intervals"],ln:["Longitud restante","Longueur restante","Remaining length"],
+om:["Ω no es un cardinal ni el último peldaño: la escalera no tiene cima. Cantor llamó así al Infinito Absoluto; su lectura teológica es interpretación, no demostración.","Ω n'est ni un cardinal ni le dernier échelon : l'échelle n'a pas de sommet. Cantor désignait ainsi l'Infini Absolu ; sa lecture théologique est une interprétation, pas une démonstration.","Ω is neither a cardinal nor the top rung: the ladder has no top. Cantor used it for the Absolute Infinite; its theological reading is interpretation, not proof."],
+close:["Encerrar todos los conjuntos en V","Enfermer tous les ensembles dans V","Put every set inside V"],
+p1:["Supongamos que existe el conjunto V de todos los conjuntos.","Supposons qu'existe l'ensemble V de tous les ensembles.","Suppose the set V of all sets exists."],
+p2:["Todo elemento de 𝒫(V) es un conjunto: 𝒫(V) ⊆ V, luego |𝒫(V)| ≤ |V|.","Tout élément de 𝒫(V) est un ensemble : 𝒫(V) ⊆ V, donc |𝒫(V)| ≤ |V|.","Every member of 𝒫(V) is a set: 𝒫(V) ⊆ V, so |𝒫(V)| ≤ |V|."],
+p3:["Teorema de Cantor: |𝒫(V)| > |V|.","Théorème de Cantor : |𝒫(V)| > |V|.","Cantor's theorem: |𝒫(V)| > |V|."],
+p4:["Contradicción. En ZFC, V no es un conjunto.","Contradiction. Dans ZFC, V n'est pas un ensemble.","Contradiction. In ZFC, V is not a set."],
+honest:["Límites: el ordenador es finito. Aquí ves prefijos y pasos finitos que ilustran el argumento; la demostración es el razonamiento, no la animación.","Limites : l'ordinateur est fini. On voit ici des préfixes et des étapes finies qui illustrent l'argument ; la preuve est le raisonnement, pas l'animation.","Limits: the computer is finite. You see prefixes and finite steps that illustrate the argument; the proof is the reasoning, not the animation."],
+src:["Fuentes","Sources","Sources"]};
+const $=s=>document.querySelector(s),R=n=>[...Array(n).keys()];
+let L=0,tab=0,bits=R(8).map(()=>R(8).map(()=>Math.random()*2|0));
+const t=k=>T[k][L],btn=(id,k)=>`<button id="${id}">${t(k)}</button>`;
+function hotel(){
+$('#main').innerHTML=`<div class="row">${btn('g1','g1')}${btn('gb','gb')}${btn('gm','gm')}${btn('rs','reset')}</div><p id="msg">${t('h0')}</p><div class="box"><div id="hotel">${R(16).map(i=>`<div class="room" style="left:${i*6.25}%">${i+1}</div>`).join('')}${R(16).map(i=>`<div class="guest" style="left:${i*6.25}%">${i+1}</div>`).join('')}</div></div><p>${t('zq')}</p><div class="box" id="zq"></div>`;
+const gs=[...document.querySelectorAll('.guest')];
+const move=(f,msg,free)=>{document.querySelectorAll('.new').forEach(e=>e.remove());gs.forEach((g,i)=>{const r=f(i+1);g.style.left=(r-1)*6.25+'%';g.style.opacity=r>16?0:1});free.forEach(r=>$('#hotel').insertAdjacentHTML('beforeend',`<div class="guest new" style="left:${(r-1)*6.25}%">★</div>`));$('#msg').textContent=t(msg)};
+$('#g1').onclick=()=>move(n=>n+1,'h1',[1]);
+$('#gb').onclick=()=>move(n=>2*n,'h2',R(8).map(i=>2*i+1));
+$('#gm').onclick=()=>move(n=>2**n,'h3',[3,9,5,7,11,13]);
+$('#rs').onclick=()=>move(n=>n,'h0',[]);
+const g=(a,b)=>b?g(b,a%b):a,num={};let k=0;
+for(let s=2;s<=12;s++)for(let j=1;j<s;j++){const p=s%2?j:s-j,q=s-p;if(p<7&&q<7&&g(p,q)==1)num[p+'/'+q]=++k}
+$('#zq').innerHTML=`<p>ℕ → ℤ: ${R(9).map(n=>`${n}↦${n%2?(n+1)/2:-n/2}`).join(', ')}…</p><table>${R(6).map(q=>`<tr>${R(6).map(p=>{const x=(p+1)+'/'+(q+1),n=num[x];return`<td style="opacity:${n?1:.35}">${x}<br><b style="color:var(--a)">${n||'—'}</b></td>`}).join('')}</tr>`).join('')}</table>`}
+function diag(done){
+$('#main').innerHTML=`<p>${t('dg')}</p><div class="row">${btn('rnd','rnd')}${btn('bd','build')}</div><div class="box"><table>${bits.map((r,i)=>`<tr><th>r${i+1}</th>${r.map((b,j)=>`<td><button class="${i==j?'d':''}" data-i="${i}" data-j="${j}">${b}</button></td>`).join('')}<td>…</td></tr>`).join('')}${done?`<tr><th>x</th>${bits.map((r,i)=>`<td style="color:var(--b)"><b>${1-r[i]}</b></td>`).join('')}<td>…</td></tr>`:''}</table></div>${done?`<p class="step">${t('dok')}</p>`:''}`;
+$('#rnd').onclick=()=>{bits=bits.map(r=>r.map(()=>Math.random()*2|0));diag()};
+$('#bd').onclick=()=>diag(true);
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{bits[b.dataset.i][b.dataset.j]^=1;diag(done)})}
+function cantor(){
+$('#main').innerHTML=`<label>${t('it')}<input id="n" type="range" min="0" max="10" value="5"></label><label>${t('zm')}<input id="z" type="range" min="0" max="6" step=".05" value="0"></label><div class="box"><canvas id="c" width="1200" height="440"></canvas></div><p id="m"></p><p>${t('cm')}</p>`;
+const draw=()=>{const n=+$('#n').value,s=1200*3**$('#z').value,c=$('#c').getContext('2d');c.clearRect(0,0,1200,440);c.fillStyle=getComputedStyle(document.body).color;
+const seg=(x,w,d)=>{if(x*s>1200)return;c.fillRect(x*s,d*40,Math.max(w*s,1),18);if(d<n){seg(x,w/3,d+1);seg(x+2*w/3,w/3,d+1)}};seg(0,1,0);
+$('#m').textContent=`n = ${n}. ${t('iv')}: ${2**n}. ${t('ln')}: (2/3)^${n} = ${((2/3)**n).toFixed(5)}`};
+$('#n').oninput=$('#z').oninput=draw;draw()}
+function omega(){
+$('#main').innerHTML=`<div class="box" style="text-align:center;font:1.3rem Georgia"><div style="border-bottom:4px dashed var(--a)">Ω</div>⋮<br>2^(2^(2^ℵ₀))<br>∧<br>2^(2^ℵ₀)<br>∧<br>2^ℵ₀ = 𝔠<br>∧<br>ℵ₀</div><p>${t('om')}</p>${btn('cl','close')}<div id="pr" aria-live="polite"></div>`;
+$('#cl').onclick=()=>{$('#cl').disabled=true;$('#pr').innerHTML=[1,2,3,4].map(i=>`<p class="step">${t('p'+i)}</p>`).join('')}}
+const views=[hotel,()=>diag(),cantor,omega];
+function show(){document.documentElement.lang=['es','fr','en'][L];document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+$('#tabs').innerHTML=K.map((_,i)=>i).map(i=>`<button aria-selected="${i==tab}" data-v="${i}">${t(K[i])}</button>`).join('');
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{tab=+b.dataset.v;show()});views[tab]();lesson()}
+$('#lang').onchange=e=>{L=+e.target.value;show()};
+$('#theme').onclick=()=>{const d=document.documentElement.dataset;d.theme=d.theme=='dark'?'light':'dark';show()};
+const H=[["Qué estás viendo","Ce que vous voyez","What you are seeing"],["Prueba esto","Essayez","Try this"],["La gran idea","La grande idée","The big idea"]];
+const X=[
+[["Dos filas de puntos: arriba los números naturales 1, 2, 3… y abajo otra colección. Cada línea une un elemento de arriba con uno de abajo.","Deux rangées : en haut les entiers naturels 1, 2, 3…, en bas une autre collection. Chaque trait relie un élément à un autre.","Two rows: natural numbers 1, 2, 3… on top, another collection below. Each line links one item to one item."],["Mueve el deslizador y cambia entre pares y cuadrados. ¿Alguna vez se queda un número sin pareja?","Bougez le curseur, passez des pairs aux carrés. Un nombre reste-t-il sans partenaire ?","Move the slider, switch between evens and squares. Is any number ever left without a partner?"],["Para saber si dos colecciones tienen el mismo tamaño no hace falta contar: basta emparejar sin que sobre ni falte nadie (biyección). Con conjuntos infinitos, una parte puede ser tan grande como el todo. Galileo ya lo notó con los cuadrados en 1638; Cantor lo convirtió en matemáticas.","Pour comparer deux tailles, inutile de compter : il suffit d’apparier sans oubli ni reste (bijection). Avec l’infini, une partie peut être aussi grande que le tout. Galilée l’avait vu avec les carrés en 1638 ; Cantor en a fait des mathématiques.","To compare sizes you need not count: pair items with none left over (a bijection). With infinite sets a part can be as big as the whole. Galileo noticed this with squares in 1638; Cantor turned it into mathematics."]],
+[["Un hotel con infinitas habitaciones, todas ocupadas. Cada ficha verde es un huésped; las amarillas son recién llegados.","Un hôtel aux chambres infinies, toutes occupées. Les jetons verts sont des clients, les jaunes les nouveaux.","A hotel with infinitely many rooms, all full. Green tokens are guests; yellow ones are newcomers."],["Pulsa los tres botones en orden y mira quién se muda. Después sigue la línea del zigzag: es una fila de espera para todas las fracciones.","Essayez les trois boutons et regardez qui déménage. Suivez ensuite le zigzag : une file d’attente pour les fractions.","Press the three buttons and watch who moves. Then follow the zigzag: a queue for all fractions."],["Un conjunto es numerable si puedes ponerlo en una lista: primero, segundo, tercero… Su tamaño se llama ℵ₀ (álef cero).","Un ensemble est dénombrable si on peut le mettre en liste : premier, deuxième… Sa taille s’appelle ℵ₀ (aleph zéro).","A set is countable if you can list it: first, second, third… Its size is called ℵ₀ (aleph-zero)."]],
+[["Cada fila es una secuencia infinita de ceros y unos (solo ves 8 cifras). Alguien afirma que su lista las contiene todas.","Chaque ligne est une suite infinie de 0 et de 1 (8 chiffres visibles). On prétend que la liste les contient toutes.","Each row is an infinite sequence of 0s and 1s (8 digits shown). Someone claims the list holds them all."],["Pulsa «Animar»: se recorre la diagonal y se cambia cada cifra. Busca la fila nueva en la lista.","Cliquez « Animer » : on parcourt la diagonale en changeant chaque chiffre. Cherchez la nouvelle ligne dans la liste.","Press “Animate”: it walks the diagonal and flips each digit. Look for the new row in the list."],["La fila nueva no es la 1 (difiere en la 1ª cifra), ni la 2 (en la 2ª), ni ninguna. Hay infinitos más grandes que otros.","La nouvelle ligne n’est ni la 1re (1er chiffre différent), ni la 2e, ni aucune. Certains infinis sont plus grands que d’autres.","The new row is not row 1 (1st digit differs), nor row 2, nor any. Some infinities are bigger than others."]],
+[["Un segmento del que quitamos el tercio central, una y otra vez. Cada línea horizontal es un paso.","Un segment dont on retire le tiers central, encore et encore. Chaque ligne est une étape.","A segment with its middle third removed, again and again. Each line is one step."],["Sube las iteraciones y haz zoom: cada trozo se parece al conjunto entero (autosimilitud).","Augmentez les itérations et zoomez : chaque morceau ressemble à l’ensemble (autosimilarité).","Raise iterations and zoom: each piece looks like the whole (self-similarity)."],["Casi toda la longitud desaparece, pero quedan tantos puntos como en toda la recta. Tamaño en puntos y longitud son medidas distintas.","La longueur disparaît, mais il reste autant de points que sur la droite. Nombre de points et longueur sont deux mesures différentes.","The length vanishes, yet as many points remain as on the whole line. Number of points and length are different measures."]],
+[["Una escalera de infinitos. 𝒫(A) es el conjunto de todos los subconjuntos de A, y siempre es mayor que A.","Une échelle d’infinis. 𝒫(A) est l’ensemble des parties de A, toujours plus grand que A.","A ladder of infinities. 𝒫(A) is the set of all subsets of A, always bigger than A."],["Intenta encerrar todos los conjuntos en uno solo y lee la contradicción paso a paso.","Essayez d’enfermer tous les ensembles en un seul et lisez la contradiction.","Try putting every set into one and read the contradiction."],["No existe el infinito más grande. Por eso la teoría de conjuntos fija reglas (axiomas ZFC) sobre qué colecciones son conjuntos. Saber si hay un tamaño entre ℵ₀ y 𝔠 (hipótesis del continuo) no se decide con ZFC, si es consistente.","Il n’y a pas de plus grand infini. La théorie des ensembles fixe donc des règles (ZFC). L’existence d’une taille entre ℵ₀ et 𝔠 (hypothèse du continu) n’est pas tranchée par ZFC, s’il est cohérent.","There is no largest infinity, so set theory fixes rules (ZFC). Whether a size lies between ℵ₀ and 𝔠 (the continuum hypothesis) is not settled by ZFC, if consistent."]]];
+const B=[["Georg Cantor (1845–1918)","Georg Cantor (1845–1918)","Georg Cantor (1845–1918)"],
+["1845: nace en San Petersburgo. En 1856 la familia se muda a Alemania.","1845 : naissance à Saint-Pétersbourg. En 1856, la famille s’installe en Allemagne.","1845: born in St Petersburg. In 1856 the family moves to Germany."],
+["1862–1867: estudia en Zúrich y Berlín. Desde 1869 enseña en Halle.","1862–1867 : études à Zurich et Berlin. Enseigne à Halle dès 1869.","1862–1867: studies in Zurich and Berlin. Teaches in Halle from 1869."],
+["1874: demuestra que los números reales no se pueden enumerar. Nace la teoría de conjuntos.","1874 : il prouve que les réels ne sont pas dénombrables. La théorie des ensembles naît.","1874: proves the real numbers cannot be listed. Set theory is born."],
+["Sus ideas encuentran rechazo, sobre todo de Kronecker. Desde 1884 sufre crisis de salud mental.","Ses idées sont contestées, surtout par Kronecker. Dès 1884, il connaît des crises de santé mentale.","His ideas meet opposition, notably from Kronecker. From 1884 he has bouts of mental illness."],
+["1891: publica el argumento diagonal. Muere en Halle en 1918; hoy su teoría es un cimiento de las matemáticas.","1891 : argument diagonal. Mort à Halle en 1918 ; sa théorie est aujourd’hui un fondement des mathématiques.","1891: publishes the diagonal argument. Dies in Halle in 1918; today his theory is a foundation of mathematics."]];
+let sq=0,N=6;
+function start(){$('#main').innerHTML=`<div class="row">${['2n','n²'].map((x,i)=>`<button data-s="${i}" aria-selected="${sq==i}">n ↔ ${x}</button>`).join('')}<input id="k" type="range" min="1" max="10" value="${N}" aria-label="n"></div><div class="box" id="pair"></div>`;
+const d=()=>{$('#pair').innerHTML=`<svg viewBox="0 0 660 160">${R(N).map(i=>{const x=35+i*62;return`<path class="draw" style="animation-duration:${1+i}s" d="M${x} 45V115" stroke="var(--b)" stroke-width="3"/><circle cx="${x}" cy="30" r="20" fill="var(--p)" stroke="var(--a)"/><text x="${x}" y="35">${i+1}</text><circle cx="${x}" cy="130" r="23" fill="var(--p)" stroke="var(--b)"/><text x="${x}" y="135">${sq?(i+1)**2:2*i+2}</text>`}).join('')}</svg>`};
+$('#k').oninput=e=>{N=+e.target.value;d()};document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sq=+b.dataset.s;start()});d()}
+views.unshift(start);const K=['ts','t0','t1','t2','t3'];T.ts=["Empieza aquí","Commencez ici","Start here"];
+function lesson(){let h=X[tab].map((x,i)=>`<section><h2>${H[i][L]}</h2><p>${x[L]}</p></section>`).join('');
+if(tab==0)h+=`<h2>${B[0][L]}</h2>${B.slice(1).map(b=>`<p class="step">${b[L]}</p>`).join('')}`;
+if(tab==1){const P=[];for(let s=2;s<=7;s++)for(let j=1;j<s;j++){const q=s%2?s-j:j;P.push([q*70,(s-q)*45])}
+h+=`<div class="box"><svg viewBox="0 0 480 300"><path class="draw" fill="none" stroke="var(--a)" stroke-width="3" d="M${P.join('L')}"/>${P.map(([x,y])=>`<text x="${x}" y="${y-5}">${x/70}/${y/45}</text><circle cx="${x}" cy="${y}" r="4" fill="var(--b)"/>`).join('')}</svg></div>`}
+if(tab==2)h=`<button id="an">▶ ${["Animar","Animer","Animate"][L]}</button>`+h;
+$('#les').innerHTML=h;
+if(tab==2)$('#an').onclick=()=>{diag();R(8).forEach(i=>setTimeout(()=>{if(tab!=2)return;const c=$(`[data-i="${i}"][data-j="${i}"]`);if(c)c.classList.add('hit');if(i==7)setTimeout(()=>tab==2&&diag(true),700)},i*600))}}
+show();
+</script></body></html>
